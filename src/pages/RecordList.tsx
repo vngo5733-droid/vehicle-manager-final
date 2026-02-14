@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Table, Card, Statistic, Row, Col, Button, Empty } from 'antd';
+import { Table, Card, Statistic, Row, Col, Button, Empty, message } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
@@ -22,6 +22,7 @@ const RecordList: React.FC = () => {
       setData(records);
     } catch (error) {
       console.error('Failed to load records:', error);
+      message.error('加载失败：无法连接云端数据库，请检查 API Key');
     } finally {
       setLoading(false);
     }
