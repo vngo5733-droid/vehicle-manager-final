@@ -53,3 +53,42 @@ export const createRecord = async (record: Omit<VehicleRecord, 'id' | 'createdAt
 
   return data;
 };
+
+export const deleteRecord = async (id: string) => {
+  const { error } = await supabase
+    .from('vehicle_records')
+    .delete()
+    .eq('id', id);
+
+  if (error) {
+    console.error('Error deleting record:', error);
+    throw error;
+  }
+};
+
+export const updateRecord = async (id: string, record: Partial<VehicleRecord>) => {
+  const updates: any = {};
+  if (record.licensePlate) updates.license_plate = record.licensePlate;
+  if (record.driverName) updates.driver_name = record.driverName;
+  if (record.mileage) updates.mileage = record.mileage;
+  if (record.from) updates.start_location = record.from;
+  if (record.to) updates.end_location = record.to;
+  if (record.fuelCost !== undefined) updates.fuel_cost = record.fuelCost;
+  if (record.maintenanceCost !== undefined) updates.maintenance_cost = record.maintenanceCost;
+  if (record.maintenanceReason !== undefined) updates.maintenance_reason = record.maintenanceReason;
+  if (record.date) updates.record_date = record.date;
+
+  const { data, error } = await supabase
+    .from('vehicle_records')
+    .update(updates)
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (error) {
+    console.error('Error updating record:', error);
+    throw error;
+  }
+
+  return data;
+};
