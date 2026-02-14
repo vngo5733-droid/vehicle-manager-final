@@ -3,16 +3,29 @@ import { Table, Card, Statistic, Row, Col, Button, Empty } from 'antd';
 import { PlusOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
-import { getRecords } from '../utils/storage';
+import { fetchRecords } from '../services/recordService';
 import type { VehicleRecord } from '../types';
 
 const RecordList: React.FC = () => {
   const [data, setData] = useState<VehicleRecord[]>([]);
+  const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
   useEffect(() => {
-    setData(getRecords());
+    loadData();
   }, []);
+
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      const records = await fetchRecords();
+      setData(records);
+    } catch (error) {
+      console.error('Failed to load records:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const columns = [
     {
@@ -61,6 +74,7 @@ const RecordList: React.FC = () => {
       >
         <Table
           dataSource={data}
+          loading={loading}
           columns={columns}
           rowKey="id"
           scroll={{ x: 600 }}

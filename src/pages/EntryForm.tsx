@@ -1,25 +1,33 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Form, Input, InputNumber, Button, DatePicker, Card, message } from 'antd';
 import { useNavigate } from 'react-router-dom';
 import dayjs from 'dayjs';
-import { addRecord } from '../utils/storage';
+import { createRecord } from '../services/recordService';
 
 const EntryForm: React.FC = () => {
   const [form] = Form.useForm();
   const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
   const maintenanceCost = Form.useWatch('maintenanceCost', form);
 
-  const onFinish = (values: any) => {
-    const record = {
-      ...values,
-      date: values.date.toISOString(),
-      maintenanceCost: values.maintenanceCost || 0,
-      fuelCost: values.fuelCost || 0,
-    };
-    addRecord(record);
-    message.success('记录添加成功！');
-    form.resetFields();
-    navigate('/');
+  const onFinish = async (values: any) => {
+    setLoading(true);
+    try {
+      const record = {
+        ...values,
+        date: values.date.toISOString(),
+        maintenanceCost: values.maintenanceCost || 0,
+        fuelCost: values.fuelCost || 0,
+      };
+      await createRecord(record);
+      message.success('记录添加成功！');
+      form.resetFields();
+      navigate('/');
+    } catch (error) {
+      message.error('添加失败，请重试');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -29,6 +37,7 @@ const EntryForm: React.FC = () => {
         layout="vertical"
         onFinish={onFinish}
         initialValues={{ date: dayjs() }}
+        disabled={loading}
       >
         <Form.Item
           name="licensePlate"
